@@ -1,130 +1,321 @@
 <!DOCTYPE html>
 <html lang="en" class="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>T/A | Modern CGPA Portal</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>tailwind.config = { darkMode: 'class' }</script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; background: #f8fafc; }
-        .dark body { background: #020617; }
-        
-        .glass-card {
-            background: rgba(255, 255, 255, 0.75);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-        }
-        .dark .glass-card {
-            background: rgba(15, 23, 42, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T/A · CGPA Calculator</title>
+<meta name="description" content="A clean, fast CGPA calculator. Add your courses, units and grades and watch your CGPA update live.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f2ec; --bg-2:#ece8dd; --surface:#fffdf8; --surface-2:#f7f4ec;
+    --ink:#141a16; --ink-2:#3c453f; --muted:#7a837b; --line:#e3ded0;
+    --brand:#0c3b2e; --brand-2:#115e46; --accent:#c8f169; --accent-ink:#20300a;
+    --gold:#e8b44a; --danger:#d64545;
+    --shadow:0 24px 60px -24px rgba(20,40,30,.28),0 4px 16px -6px rgba(20,40,30,.12);
+    --shadow-sm:0 10px 30px -14px rgba(20,40,30,.25);
+    --radius:26px;
+  }
+  html.dark{
+    --bg:#0a0f0d; --bg-2:#0e1512; --surface:#131b17; --surface-2:#18221c;
+    --ink:#f2f4ee; --ink-2:#c9d2c7; --muted:#8b968c; --line:#243029;
+    --brand:#0c3b2e; --brand-2:#14634b; --accent:#c8f169; --accent-ink:#20300a;
+    --shadow:0 24px 60px -24px rgba(0,0,0,.7),0 4px 16px -6px rgba(0,0,0,.5);
+    --shadow-sm:0 10px 30px -14px rgba(0,0,0,.6);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    background:
+      radial-gradient(900px 500px at 110% -10%,rgba(200,241,105,.28),transparent 60%),
+      radial-gradient(800px 520px at -15% 110%,rgba(17,94,70,.16),transparent 60%),
+      linear-gradient(160deg,var(--bg),var(--bg-2));
+    color:var(--ink);min-height:100vh;-webkit-tap-highlight-color:transparent;
+    transition:background .5s ease,color .5s ease;
+  }
+  h1,h2,.display{font-family:'Sora','Inter',system-ui,sans-serif}
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  input,select{font:inherit;color:inherit}
+  :focus-visible{outline:3px solid rgba(200,241,105,.85);outline-offset:2px;border-radius:10px}
+  .hidden{display:none!important}
+  html.dark .icon-moon{display:none}
+  html.dark .icon-sun{display:inline!important}
 
-        .modern-login-glass {
-            background: rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 32px 64px -12px rgba(0,0,0,0.3);
-        }
-        
-        .dark .modern-login-glass {
-            background: rgba(15, 23, 42, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.03);
-            box-shadow: 0 32px 64px -12px rgba(0,0,0,0.6);
-        }
+  /* ---------- Welcome ---------- */
+  #welcome-screen{
+    position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+    padding:24px;transition:opacity .6s ease;
+    background:
+      radial-gradient(700px 420px at 85% 0%,rgba(200,241,105,.35),transparent 55%),
+      radial-gradient(640px 460px at 0% 100%,rgba(232,180,74,.28),transparent 55%),
+      linear-gradient(150deg,#0a2e23,#0c3b2e 55%,#08241b);
+  }
+  .welcome-card{
+    position:relative;width:min(480px,100%);text-align:center;color:#f4f7f0;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+    border-radius:36px;padding:52px 40px 44px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    box-shadow:0 40px 90px -30px rgba(0,0,0,.65);
+    animation:rise .8s cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(26px) scale(.98)}to{opacity:1;transform:none}}
+  .logo-mark{
+    width:76px;height:76px;margin:0 auto 26px;border-radius:24px;display:grid;place-items:center;
+    background:var(--accent);color:var(--accent-ink);
+    font-family:'Sora',sans-serif;font-weight:800;font-size:26px;letter-spacing:-.04em;
+    box-shadow:0 18px 36px -14px rgba(200,241,105,.65);transform:rotate(-4deg);
+  }
+  .welcome-card h2{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.08}
+  .welcome-card p{color:#bcd2c2;margin:14px auto 34px;font-size:16px;line-height:1.55;max-width:34ch}
+  #name-input{
+    width:100%;padding:18px 20px;border-radius:18px;text-align:center;
+    background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.18);
+    color:#fff;font-weight:600;font-size:17px;outline:none;transition:border-color .2s,background .2s,box-shadow .2s;
+  }
+  #name-input::placeholder{color:rgba(255,255,255,.45)}
+  #name-input:focus{border-color:var(--accent);background:rgba(255,255,255,.13);box-shadow:0 0 0 4px rgba(200,241,105,.18)}
+  #name-input.border-red-400{border-color:#ff8a8a;box-shadow:0 0 0 4px rgba(214,69,69,.25)}
+  #enter-portal{
+    width:100%;margin-top:16px;padding:18px;border-radius:18px;
+    background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:16px;letter-spacing:-.01em;
+    box-shadow:0 18px 34px -14px rgba(200,241,105,.6);
+    transition:transform .15s ease,filter .2s ease;
+  }
+  #enter-portal:hover{filter:brightness(1.05);transform:translateY(-1px)}
+  #enter-portal:active{transform:scale(.97)}
+  .theme-btn{
+    width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:17px;flex:none;
+    background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2);
+    transition:transform .2s ease,background .2s ease;
+  }
+  .theme-btn:hover{transform:translateY(-1px) rotate(-6deg)}
+  #login-theme-toggle{position:absolute;top:22px;right:22px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16)}
 
-        .login-bg-overlay {
-            background-image: url('https://plus.unsplash.com/premium_photo-1678567672060-fb4eb9e6a004?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-        }
+  /* ---------- Layout ---------- */
+  .shell{display:flex;flex-direction:column;min-height:100vh}
+  @media(min-width:900px){.shell{flex-direction:row}}
 
-        input[type="number"]::-webkit-inner-spin-button { display: none; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .fade-in { animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-    </style>
+  /* Mobile header */
+  .mobile-head{display:none}
+  @media(max-width:899px){
+    .mobile-head{
+      display:block;position:sticky;top:0;z-index:30;padding:20px 20px 22px;
+      background:color-mix(in srgb,var(--surface) 86%,transparent);
+      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      border-bottom:1px solid var(--line);
+    }
+  }
+  .mobile-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:'Sora',sans-serif;font-weight:800;letter-spacing:-.03em;font-size:19px}
+  .brand-badge{width:36px;height:36px;border-radius:12px;background:var(--brand);color:var(--accent);display:grid;place-items:center;font-size:13px;transform:rotate(-4deg)}
+  .eyebrow{font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--brand-2)}
+  html.dark .eyebrow{color:var(--accent)}
+  .student-name{font-family:'Sora',sans-serif;font-size:27px;font-weight:800;letter-spacing:-.03em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat-row{display:flex;gap:14px;margin-top:18px}
+  .stat{flex:1;border-radius:24px;padding:18px 20px}
+  .stat-label{font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;opacity:.75;margin-bottom:4px}
+  .stat-value{font-family:'Sora',sans-serif;font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1}
+  .stat-cgpa{background:linear-gradient(145deg,var(--brand-2),var(--brand));color:#eef7ee;box-shadow:var(--shadow-sm)}
+  .stat-cgpa .stat-value{color:var(--accent)}
+  .stat-units{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+  .stat-units .stat-label{color:var(--muted);opacity:1}
+
+  /* Sidebar */
+  .sidebar{display:none}
+  @media(min-width:900px){
+    .sidebar{
+      display:flex;flex-direction:column;width:400px;flex:none;height:100vh;position:sticky;top:0;
+      padding:40px 38px;border-right:1px solid var(--line);
+      background:color-mix(in srgb,var(--surface) 72%,transparent);
+      backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    }
+  }
+  .sidebar-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:52px}
+  .sidebar .student-name{font-size:36px;margin-top:8px}
+  .cgpa-hero{
+    margin-top:40px;border-radius:34px;padding:38px 36px;color:#eef7ee;position:relative;overflow:hidden;
+    background:
+      radial-gradient(320px 200px at 110% -20%,rgba(200,241,105,.4),transparent 60%),
+      linear-gradient(150deg,var(--brand-2),var(--brand) 70%);
+    box-shadow:var(--shadow);
+  }
+  .cgpa-hero::after{content:"";position:absolute;right:-46px;bottom:-70px;width:190px;height:190px;border-radius:50%;border:26px solid rgba(200,241,105,.16)}
+  .cgpa-hero .stat-label{color:#a9c8b2;opacity:1}
+  .cgpa-big{display:flex;align-items:baseline;gap:10px;position:relative;z-index:1}
+  #final-gpa{font-family:'Sora',sans-serif;font-size:88px;font-weight:800;letter-spacing:-.05em;line-height:.95;color:var(--accent);font-variant-numeric:tabular-nums}
+  .cgpa-scale{font-weight:700;color:#a9c8b2;font-size:18px}
+  .units-card{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:26px 30px;box-shadow:var(--shadow-sm)}
+  .units-card .stat-label{color:var(--muted);opacity:1}
+  #total-units{font-family:'Sora',sans-serif;font-size:34px;font-weight:800;letter-spacing:-.03em}
+  .units-suffix{font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--muted);margin-left:6px}
+  .sidebar-spacer{flex:1}
+  .primary-btn{
+    width:100%;padding:19px;border-radius:22px;background:var(--ink);color:var(--bg);
+    font-weight:800;font-size:16px;letter-spacing:-.01em;box-shadow:var(--shadow-sm);
+    transition:transform .15s ease,filter .2s ease;
+  }
+  html.dark .primary-btn{background:var(--accent);color:var(--accent-ink)}
+  .primary-btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+  .primary-btn:active{transform:scale(.97)}
+
+  /* Main */
+  #main-app{flex:1;padding:34px 20px 56px;min-width:0}
+  @media(min-width:900px){#main-app{padding:64px 64px 80px}}
+  .main-inner{max-width:860px;margin:0 auto;animation:rise .7s cubic-bezier(.16,1,.3,1) both}
+  .main-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:30px}
+  .main-head h2{font-size:clamp(30px,4.5vw,42px);font-weight:800;letter-spacing:-.035em;line-height:1.05}
+  .main-head p{color:var(--muted);margin-top:10px;font-size:15.5px;line-height:1.55}
+  #add-course{
+    padding:15px 28px;border-radius:18px;background:var(--accent);color:var(--accent-ink);
+    font-weight:800;font-size:15px;box-shadow:0 16px 30px -14px rgba(140,190,60,.65);
+    transition:transform .15s ease,filter .2s ease;
+  }
+  #add-course:hover{transform:translateY(-2px);filter:brightness(1.04)}
+  #add-course:active{transform:scale(.95)}
+
+  .table-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .table-scroll{overflow-x:auto;scrollbar-width:none}
+  .table-scroll::-webkit-scrollbar{display:none}
+  table{width:100%;min-width:520px;border-collapse:collapse;text-align:left}
+  thead th{
+    padding:20px 18px;font-size:10.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--muted);background:var(--surface-2);border-bottom:1px solid var(--line);text-align:center;
+  }
+  thead th:first-child{text-align:left;padding-left:30px}
+  tbody tr{border-bottom:1px solid var(--line);transition:background .18s ease;animation:rowIn .45s cubic-bezier(.16,1,.3,1) both}
+  tbody tr:last-child{border-bottom:0}
+  tbody tr:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+  @keyframes rowIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  td{padding:16px 18px;text-align:center;vertical-align:middle}
+  td:first-child{text-align:left;padding-left:30px}
+  td:last-child{padding-right:26px;text-align:right;width:64px}
+  .course-name{
+    width:100%;background:transparent;border:0;outline:none;padding:10px 2px;
+    font-weight:600;font-size:16px;color:var(--ink);border-bottom:2px solid transparent;transition:border-color .2s;
+  }
+  .course-name::placeholder{color:var(--muted);font-weight:500}
+  .course-name:focus{border-bottom-color:var(--accent)}
+  .unit-input,.grade-input{
+    border-radius:16px;padding:13px 10px;text-align:center;font-weight:800;font-size:16px;outline:none;
+    transition:border-color .2s,box-shadow .2s,background .2s;font-variant-numeric:tabular-nums;
+  }
+  .unit-input{width:72px;background:var(--surface-2);border:1.5px solid var(--line);color:var(--brand-2)}
+  html.dark .unit-input{color:var(--accent)}
+  .unit-input::placeholder{color:var(--muted)}
+  .unit-input:focus{border-color:var(--brand-2);box-shadow:0 0 0 4px rgba(200,241,105,.28)}
+  .unit-input.invalid{border-color:var(--danger);box-shadow:0 0 0 4px rgba(214,69,69,.18);color:var(--danger)}
+  input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-outer-spin-button{display:none}
+  input[type="number"]{-moz-appearance:textfield;appearance:textfield}
+  .grade-input{
+    width:84px;cursor:pointer;appearance:none;-webkit-appearance:none;
+    background:var(--surface);border:1.5px solid var(--line);color:var(--ink);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%237a837b' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center;padding-right:32px;
+  }
+  .grade-input:focus{border-color:var(--brand-2);box-shadow:0 0 0 4px rgba(200,241,105,.28)}
+  .remove-row{
+    width:42px;height:42px;border-radius:14px;display:inline-grid;place-items:center;color:var(--muted);
+    transition:color .18s,background .18s,transform .18s;
+  }
+  .remove-row svg{width:21px;height:21px}
+  .remove-row:hover{color:var(--danger);background:rgba(214,69,69,.1);transform:scale(1.08)}
+  .remove-row:active{transform:scale(.86)}
+  .hint{margin-top:20px;color:var(--muted);font-size:13.5px;line-height:1.6;text-align:center}
+  #calculate-btn-mobile{margin-top:26px}
+  @media(min-width:900px){#calculate-btn-mobile{display:none}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
-<body class="min-h-screen text-slate-900 dark:text-slate-100 flex flex-col md:flex-row overflow-x-hidden transition-colors duration-500 relative">
+<body>
+<div class="shell">
 
-    <div id="welcome-screen" 
-         class="fixed inset-0 z-[100] flex items-center justify-center px-6 transition-all duration-1000 login-bg-overlay"
-         style="background-image: url('https://plus.unsplash.com/premium_photo-1678567672060-fb4eb9e6a004?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');">
-         
-         <div class="absolute inset-0 bg-slate-900/40 dark:bg-black/80 pointer-events-none"></div>
+  <div id="welcome-screen">
+    <div class="welcome-card">
+      <button id="login-theme-toggle" type="button" class="theme-btn" aria-label="Toggle dark mode">
+        <span class="icon-moon">🌙</span><span class="icon-sun hidden">☀️</span>
+      </button>
+      <div class="logo-mark">T/A</div>
+      <h2>Your CGPA,<br>beautifully clear.</h2>
+      <p>Add your courses once and watch your cumulative GPA update as you type.</p>
+      <input type="text" id="name-input" aria-label="Full name" autocomplete="name" placeholder="Your full name">
+      <button id="enter-portal" type="button">Get started</button>
+    </div>
+  </div>
 
-        <div class="modern-login-glass p-10 md:p-16 rounded-[3.5rem] max-w-lg w-full text-center relative fade-in z-10">
-            <button id="login-theme-toggle" class="absolute top-8 right-8 p-3 rounded-2xl bg-white/20 dark:bg-slate-800/50 text-white dark:text-slate-400 hover:scale-110 transition-transform">
-                <span class="dark:hidden">🌙</span><span class="hidden dark:block">☀️</span>
-            </button>
-            <div class="w-20 h-20 bg-white/20 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-xl">
-                <span class="text-3xl font-black text-white tracking-tighter">T/A</span>
-            </div>
-            <h2 class="text-3xl font-black text-white mb-3 tracking-tight">Academic Portal</h2>
-            <p class="text-indigo-100 dark:text-slate-400 mb-10 text-lg font-medium">Elevate your academic tracking experience.</p>
-            <input type="text" id="name-input" placeholder="Full Name" class="w-full p-5 rounded-2xl border-2 border-white/10 dark:border-slate-800 bg-white/20 dark:bg-slate-800/50 text-white placeholder:text-white/60 mb-6 focus:border-indigo-600 outline-none text-center font-bold text-xl transition-all">
-            <button id="enter-portal" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-5 rounded-2xl shadow-2xl shadow-indigo-500/30 transition-all active:scale-[0.96] text-lg">
-                Get Started
-            </button>
-        </div>
+  <header class="mobile-head">
+    <div class="mobile-top">
+      <div class="brand"><span class="brand-badge">T/A</span>CGPA</div>
+      <button id="mobile-theme-toggle" type="button" class="theme-btn" aria-label="Toggle dark mode">
+        <span class="icon-moon">🌙</span><span class="icon-sun hidden">☀️</span>
+      </button>
+    </div>
+    <p class="eyebrow">Welcome back</p>
+    <p id="display-name-mobile" class="student-name">Student</p>
+    <div class="stat-row">
+      <div class="stat stat-cgpa">
+        <p class="stat-label">CGPA</p>
+        <p id="final-gpa-mobile" class="stat-value">0.00</p>
+      </div>
+      <div class="stat stat-units">
+        <p class="stat-label">Total units</p>
+        <p id="total-units-mobile" class="stat-value">0</p>
+      </div>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="brand"><span class="brand-badge">T/A</span>CGPA Portal</div>
+      <button id="main-theme-toggle" type="button" class="theme-btn" aria-label="Toggle dark mode">
+        <span class="icon-moon">🌙</span><span class="icon-sun hidden">☀️</span>
+      </button>
+    </div>
+    <p class="eyebrow">Welcome back</p>
+    <p id="display-name" class="student-name">Student</p>
+
+    <div class="cgpa-hero">
+      <p class="stat-label">Cumulative GPA</p>
+      <div class="cgpa-big"><span id="final-gpa">0.00</span><span class="cgpa-scale">/ 5.0</span></div>
     </div>
 
-    <header class="md:hidden glass-card border-b border-slate-200 dark:border-slate-800 p-6 sticky top-0 z-30 transition-all">
-        <div class="flex justify-between items-center mb-6">
-            <span class="font-black text-indigo-600 text-xl tracking-tighter uppercase">T/A</span>
-            <button id="mobile-theme-toggle" class="p-2.5 rounded-xl bg-slate-100/50 dark:bg-slate-800/50 text-slate-500"><span class="dark:hidden">🌙</span><span class="hidden dark:block">☀️</span></button>
-        </div>
-        <div class="mb-5 text-left">
-            <p class="text-[10px] font-extrabold text-indigo-500 uppercase tracking-[0.2em] mb-1">Welcome</p>
-            <p id="display-name-mobile" class="text-2xl font-black text-slate-900 dark:text-white truncate">Student</p>
-        </div>
-        <div class="flex gap-4">
-            <div class="flex-1 bg-indigo-600 p-5 rounded-[2rem] text-white shadow-lg shadow-indigo-500/30">
-                <p class="text-[10px] font-bold uppercase opacity-70 mb-1 tracking-widest">CGPA</p>
-                <p id="final-gpa-mobile" class="text-3xl font-black tracking-tighter">0.00</p>
-            </div>
-            <div class="flex-1 glass-card p-5 rounded-[2rem] border border-slate-200 dark:border-slate-700">
-                <p class="text-[10px] font-bold uppercase text-slate-400 mb-1">Units</p>
-                <p id="total-units-mobile" class="text-3xl font-black text-slate-800 dark:text-white">0</p>
-            </div>
-        </div>
-    </header>
+    <div class="units-card">
+      <p class="stat-label">Credits counted</p>
+      <p id="total-units">0 <span class="units-suffix">UNITS</span></p>
+    </div>
 
-    <aside class="hidden md:flex w-96 glass-card border-r border-slate-200 dark:border-slate-800 p-10 flex-col h-screen sticky top-0 z-40 transition-all">
-        <div class="flex items-center justify-between mb-12">
-            <div class="flex items-center gap-3"><div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white text-sm">T/A</div><span class="font-black text-slate-900 dark:text-white text-xl tracking-tighter uppercase">Portal</span></div>
-            <button id="main-theme-toggle" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 text-slate-500"><span class="dark:hidden">🌙</span><span class="hidden dark:block">☀️</span></button>
-        </div>
-        <div class="flex-1 space-y-10 text-left">
-            <div><p class="text-indigo-500 text-[10px] font-extrabold uppercase tracking-[0.3em] mb-2">Welcome</p><p id="display-name" class="text-3xl font-black text-slate-900 dark:text-white truncate leading-none">Student</p></div>
-            <div class="bg-indigo-600 rounded-[3rem] p-10 text-white shadow-2xl relative overflow-hidden"><p class="text-indigo-100 text-[10px] font-black uppercase mb-3 tracking-[0.2em]">Cumulative GPA</p><div class="flex items-baseline gap-2"><span id="final-gpa" class="text-7xl font-black tracking-tighter">0.00</span><span class="text-indigo-200 text-lg font-bold">/ 5.0</span></div></div>
-            <div class="glass-card p-8 rounded-[2.5rem]"><p class="text-slate-400 text-[10px] font-black uppercase mb-2 tracking-[0.2em]">Credits</p><p id="total-units" class="text-3xl font-black text-slate-800 dark:text-white tracking-tighter">0 <span class="text-sm font-bold text-slate-400 ml-1">UNITS</span></p></div>
-        </div>
-        <button id="calculate-btn-desktop" class="mt-8 w-full bg-slate-900 dark:bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-5 rounded-[2rem] shadow-xl transition-all active:scale-[0.97] tracking-tight text-lg">Update Performance</button>
-    </aside>
+    <div class="sidebar-spacer"></div>
+    <button id="calculate-btn-desktop" type="button" class="primary-btn">Update performance</button>
+  </aside>
 
-    <main id="main-app" class="hidden flex-1 p-6 md:p-16 overflow-y-auto">
-        <div class="max-w-4xl mx-auto fade-in">
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-6 mb-12 text-left">
-                <div><h2 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Course Registry</h2><p class="text-slate-500 font-medium mt-2">Add modules below to generate your report.</p></div>
-                <button id="add-course" class="w-full sm:w-auto bg-white dark:bg-slate-800 text-indigo-600 font-black py-4 px-10 rounded-2xl border border-indigo-100 dark:border-slate-700 shadow-sm transition-all active:scale-95">+ Add Course</button>
-            </div>
-            <div class="glass-card rounded-[2.5rem] shadow-sm overflow-hidden border border-slate-200 dark:border-slate-800">
-                <div class="overflow-x-auto no-scrollbar">
-                    <table class="w-full text-left min-w-[500px]">
-                        <thead class="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-[0.2em] text-slate-400 text-center"><tr class="text-center"><th class="px-8 py-6 text-left">Module</th><th class="px-4 py-6">Units</th><th class="px-4 py-6">Grade</th><th class="px-8 py-6 w-20"></th></tr></thead>
-                        <tbody id="course-list" class="divide-y divide-slate-100 dark:divide-slate-800 transition-all text-center"></tbody>
-                    </table>
-                </div>
-            </div>
-            <button id="calculate-btn-mobile" class="md:hidden w-full bg-indigo-600 text-white font-black py-5 rounded-[2rem] shadow-2xl mt-10 active:scale-[0.98]">Update Performance</button>
+  <main id="main-app" class="hidden">
+    <div class="main-inner">
+      <div class="main-head">
+        <div>
+          <h2>Course registry</h2>
+          <p>Add each module with its units and grade. Your CGPA updates live, no button needed.</p>
         </div>
-    </main>
+        <button id="add-course" type="button">+ Add course</button>
+      </div>
 
-    <script src="script.js"></script>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th scope="col">Module</th><th scope="col">Units</th><th scope="col">Grade</th><th scope="col"><span class="hidden">Remove</span></th></tr>
+            </thead>
+            <tbody id="course-list"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="hint">Units must be a whole number from 0 to 10. Rows without a grade are left out until you pick one.</p>
+      <button id="calculate-btn-mobile" type="button" class="primary-btn">Update performance</button>
+    </div>
+  </main>
+
+</div>
+<script src="script.js"></script>
 </body>
 </html>
